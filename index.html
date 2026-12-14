@@ -123,7 +123,7 @@ function render(){
  CH.cWeekly.data.labels=weeklyLabels;CH.cWeekly.data.datasets[0].data=weeklyLabels.map(k=>wk[Number(k.slice(3))]);
  const wl=Array.from({length:81},(_,i)=>"Week "+(i+1));
  // Planning baseline: variable weekly targets around the 7-family benchmark, calibrated to exactly 500 by Week 81.
- const planWeekly=Array(81).fill(6);[4,12,20,28,36,44,52,60,68,76].forEach(i=>planWeekly[i-1]=5);[8,16,24,32,40,48,56,64,72,80].forEach(i=>planWeekly[i-1]=8);[6,26,46,66].forEach(i=>planWeekly[i-1]=7);
+ const planWeekly=[7,5,8,4,7,3,7,7,6,7,3,7,9,5,7,5,6,8,3,7,5,7,8,4,7,2,7,8,6,7,3,8,7,5,7,5,6,8,3,7,5,7,9,4,7,6,7,7,4,7,1,8,7,5,7,9,5,6,6,8,3,6,6,7,8,5,7,9,4,7,6,8,7,3,7,6,9,5,7,8,6];
  let planRun=0,actualRun=0;const planCum=planWeekly.map(v=>(planRun+=v));const actualCum=wl.map((_,i)=>(actualRun+=(wk[i+1]||0)));
  CH.cWk.data.labels=wl;CH.cWk.data.datasets[0].data=planCum;CH.cWk.data.datasets[1].data=actualCum;
  CH.cSt.data.datasets[0].data=[A.c,A.p,A.a,A.x];
