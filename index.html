@@ -119,7 +119,7 @@ function render(){
  "e","#2f6fed",p],["Current Status",stt,A.p+" in progress now","f",A.c===A.n&&A.n?"#12b5a6":"#2f6fed"]];
  $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi" style="--c:${k[5]&&typeof k[5]==="string"?k[5]:k[4]};animation-delay:${i*50}ms"><div class="t">${k[0]}${ic(k[3])}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div>${k[5]!=null&&typeof k[5]==="number"?`<div class="prog"><i style="width:${k[5]}%"></i></div>`:""}</div>`).join("");
  const monthly={};rs.filter(r=>r.st==="Complete"&&r.date instanceof Date&&!isNaN(r.date)).forEach(r=>{const key=r.date.getFullYear()+"-"+String(r.date.getMonth()+1).padStart(2,"0");monthly[key]=(monthly[key]||0)+1});
- const monthlyKeys=Object.keys(monthly).sort();
+ const monthlyKeys=Array.from({length:19},(_,i)=>{const d=new Date(2025,5+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");});
  const monthlyLabels=monthlyKeys.map(k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"});});
  CH.cWeekly.data.labels=monthlyLabels;CH.cWeekly.data.datasets[0].label="Families completed";CH.cWeekly.data.datasets[0].data=monthlyKeys.map(k=>monthly[k]);
  const wl=Array.from({length:81},(_,i)=>"Week "+(i+1));
