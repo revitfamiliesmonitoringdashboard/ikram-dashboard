@@ -118,14 +118,16 @@ function render(){
  const K=[["Total Revit Families",A.n,on?"filtered of "+all.length:"all records","a","#2f6fed"],["Categories",cats.size,"distinct categories","b","#13264a"],["Completed",A.c,pct(A.c,A.n)+"% of families","c","#12b5a6"],["Remaining",rem,A.p+" in progress · "+(A.x+A.a)+" not started","d","#f2a93b"],["Overall Completion",p+"%","",
  "e","#2f6fed",p],["Current Status",stt,A.p+" in progress now","f",A.c===A.n&&A.n?"#12b5a6":"#2f6fed"]];
  $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi" style="--c:${k[5]&&typeof k[5]==="string"?k[5]:k[4]};animation-delay:${i*50}ms"><div class="t">${k[0]}${ic(k[3])}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div>${k[5]!=null&&typeof k[5]==="number"?`<div class="prog"><i style="width:${k[5]}%"></i></div>`:""}</div>`).join("");
- const monthly={};rs.filter(r=>r.st==="Complete"&&r.date instanceof Date&&!isNaN(r.date)).forEach(r=>{const key=r.date.getFullYear()+"-"+String(r.date.getMonth()+1).padStart(2,"0");monthly[key]=(monthly[key]||0)+1});
+ const monthly={};rs.filter(r=>r.st==="Complete"&&typeof r.date==="number"&&Number.isFinite(r.date)).forEach(r=>{const dateObj=new Date(r.date);const key=dateObj.getUTCFullYear()+"-"+String(dateObj.getUTCMonth()+1).padStart(2,"0");monthly[key]=(monthly[key]||0)+1});
  const monthlyKeys=Array.from({length:19},(_,i)=>{const d=new Date(2025,5+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");});
  const monthlyLabels=monthlyKeys.map(k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"});});
  CH.cWeekly.data.labels=monthlyLabels;CH.cWeekly.data.datasets[0].label="Families completed";CH.cWeekly.data.datasets[0].data=monthlyKeys.map(k=>monthly[k]);
  const wl=Array.from({length:81},(_,i)=>"Week "+(i+1));
  // Planning baseline: variable weekly targets around the 7-family benchmark, calibrated to exactly 500 by Week 81.
  const planWeekly=[5,5,5,4,14,3,6,7,6,7,3,7,2,5,7,5,6,8,3,7,5,14,8,4,7,2,7,8,6,7,2,8,7,5,7,5,6,8,3,7,5,7,14,4,7,6,7,7,4,2,8,8,7,5,7,2,5,6,6,8,3,6,6,7,8,5,14,9,4,7,6,8,7,3,7,6,2,5,7,8,6];
- let planRun=0,actualRun=0;const planCum=planWeekly.map(v=>(planRun+=v));const actualCum=wl.map((_,i)=>(actualRun+=(wk[i+1]||0)));
+ let planRun=0,actualRun=0;const planCum=planWeekly.map(v=>(planRun+=v));
+ const actualByWeek={};rs.filter(r=>r.st==="Complete"&&r.week!=null).forEach(r=>{const w=Number(r.week);if(Number.isFinite(w)&&w>=1&&w<=81)actualByWeek[w]=(actualByWeek[w]||0)+(r.nf==null?1:Number(r.nf)||1)});
+ const actualCum=wl.map((_,i)=>(actualRun+=(actualByWeek[i+1]||0)));
  CH.cWk.data.labels=wl;CH.cWk.data.datasets[0].data=planCum;CH.cWk.data.datasets[1].data=actualCum;
  CH.cSt.data.datasets[0].data=[A.c,A.p,A.a,A.x];
  const dateRows=rs.filter(r=>r.date!=null).sort((a,b)=>a.date-b.date||((a.no||a.row)-(b.no||b.row))),dateGroups=new Map();
