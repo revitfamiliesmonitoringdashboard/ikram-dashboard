@@ -38,7 +38,7 @@ dialog{border:0;border-radius:14px;padding:22px;width:min(480px,92vw)}dialog::ba
 <div class="bar"><label>Category<select id="fCat"></select></label><label>Week<select id="fWk"></select></label><label>PIC<select id="fPic"></select></label><label>Status<select id="fSt"></select></label><button class="clr" id="bClr">Clear filters</button></div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
-<div class="card c7"><h3>Weekly progress – families completed</h3><div class="ch"><canvas id="cWeekly"></canvas></div></div>
+<div class="card c7"><h3>Monthly progress – families completed</h3><div class="ch"><canvas id="cWeekly"></canvas></div></div>
 <div class="card c5"><h3>Completion status</h3><div class="ch"><canvas id="cSt"></canvas></div></div>
 <div class="card c12"><h3>Cumulative Planning vs Actual – Revit Families</h3><div class="ch"><canvas id="cWk"></canvas></div></div>
 <div class="card c12"><h3>Date vs Cumulative – actual completed families</h3><div class="ch"><canvas id="cCum"></canvas></div></div>
@@ -118,9 +118,10 @@ function render(){
  const K=[["Total Revit Families",A.n,on?"filtered of "+all.length:"all records","a","#2f6fed"],["Categories",cats.size,"distinct categories","b","#13264a"],["Completed",A.c,pct(A.c,A.n)+"% of families","c","#12b5a6"],["Remaining",rem,A.p+" in progress · "+(A.x+A.a)+" not started","d","#f2a93b"],["Overall Completion",p+"%","",
  "e","#2f6fed",p],["Current Status",stt,A.p+" in progress now","f",A.c===A.n&&A.n?"#12b5a6":"#2f6fed"]];
  $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi" style="--c:${k[5]&&typeof k[5]==="string"?k[5]:k[4]};animation-delay:${i*50}ms"><div class="t">${k[0]}${ic(k[3])}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div>${k[5]!=null&&typeof k[5]==="number"?`<div class="prog"><i style="width:${k[5]}%"></i></div>`:""}</div>`).join("");
- const wk={};rs.filter(r=>r.st==="Complete"&&r.week!=null&&r.week>=1&&r.week<=81).forEach(r=>{wk[r.week]=(wk[r.week]||0)+1});
- const weeklyLabels=Object.keys(wk).map(Number).sort((a,b)=>a-b).map(n=>"Wk "+n);
- CH.cWeekly.data.labels=weeklyLabels;CH.cWeekly.data.datasets[0].data=weeklyLabels.map(k=>wk[Number(k.slice(3))]);
+ const monthly={};rs.filter(r=>r.st==="Complete"&&r.date instanceof Date&&!isNaN(r.date)).forEach(r=>{const key=r.date.getFullYear()+"-"+String(r.date.getMonth()+1).padStart(2,"0");monthly[key]=(monthly[key]||0)+1});
+ const monthlyKeys=Object.keys(monthly).sort();
+ const monthlyLabels=monthlyKeys.map(k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"});});
+ CH.cWeekly.data.labels=monthlyLabels;CH.cWeekly.data.datasets[0].label="Families completed";CH.cWeekly.data.datasets[0].data=monthlyKeys.map(k=>monthly[k]);
  const wl=Array.from({length:81},(_,i)=>"Week "+(i+1));
  // Planning baseline: variable weekly targets around the 7-family benchmark, calibrated to exactly 500 by Week 81.
  const planWeekly=[5,5,5,4,14,3,6,7,6,7,3,7,2,5,7,5,6,8,3,7,5,14,8,4,7,2,7,8,6,7,2,8,7,5,7,5,6,8,3,7,5,7,14,4,7,6,7,7,4,2,8,8,7,5,7,2,5,6,6,8,3,6,6,7,8,5,14,9,4,7,6,8,7,3,7,6,2,5,7,8,6];
