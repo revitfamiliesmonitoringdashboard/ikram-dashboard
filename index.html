@@ -41,7 +41,6 @@ dialog{border:0;border-radius:14px;padding:22px;width:min(480px,92vw)}dialog::ba
 <div class="card c7"><h3>Monthly progress – families completed</h3><div class="ch"><canvas id="cWeekly"></canvas></div></div>
 <div class="card c5"><h3>Completion status</h3><div class="ch"><canvas id="cSt"></canvas></div></div>
 <div class="card c12"><h3>Cumulative Planning vs Actual – Revit Families</h3><div class="ch"><canvas id="cWk"></canvas></div></div>
-<div class="card c12"><h3>Date vs Cumulative – actual completed families</h3><div class="ch"><canvas id="cCum"></canvas></div></div>
 <div class="card c6"><h3>Progress by category</h3><div class="ch" style="height:340px"><canvas id="cCat"></canvas></div></div>
 <div class="card c6"><h3>PIC workload</h3><div class="ch" style="height:340px"><canvas id="cPic"></canvas></div></div>
 <div class="card c7"><h3>PIC performance</h3><div class="tw" style="max-height:300px"><table id="tPic"></table></div></div>
@@ -107,7 +106,6 @@ function initCharts(){
  mk("cWeekly",{type:"bar",data:{labels:[],datasets:[{label:"Families completed",data:[],backgroundColor:"#2f6fed",borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:"Families completed"},grid:{color:"#eef2f7"}},x:{grid:{display:false},ticks:{maxTicksLimit:18}}}}});
  mk("cWk",{type:"line",data:{labels:[],datasets:[{label:"Planning cumulative",data:[],borderColor:"#2f6fed",backgroundColor:"#2f6fed",pointRadius:2,borderWidth:3,tension:0},{label:"Actual cumulative completed",data:[],borderColor:"#e5484d",backgroundColor:"#e5484d",pointRadius:2,borderWidth:2,borderDash:[8,5],tension:0,spanGaps:true}]},options:{interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:(ctx)=>{const i=ctx.dataIndex,ds=ctx.chart.data.datasets,plan=ds[0].data,actual=ds[1].data;if(ctx.datasetIndex===0){const monthly=plan[i]-(i?plan[i-1]:0);return ["Monthly Planning: +"+monthly+" families","Planning Cumulative: "+plan[i]+" families"];}return "Actual Cumulative: "+(actual[i]??0)+" families";}}}},scales:{y:{beginAtZero:true,title:{display:true,text:"Cumulative Revit families"},grid:{color:"#eef2f7"}},x:{title:{display:true,text:"Month"},grid:{display:false},ticks:{maxTicksLimit:19}}}}});
  mk("cSt",{type:"doughnut",data:{labels:["Complete","In Progress","Assigned","Not Started"],datasets:[{data:[],backgroundColor:["#12b5a6","#f2a93b","#7fb2ff","#cbd5e1"],borderWidth:2}]},options:{cutout:"66%",plugins:{legend:{position:"right"}}}});
- mk("cCum",{type:"line",data:{labels:[],datasets:[{label:"Cumulative completed families",data:[],borderColor:"#12b5a6",backgroundColor:"#12b5a622",fill:true,pointRadius:3,borderWidth:2,tension:0,spanGaps:true}]},options:{interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"}},scales:{x:{ticks:{maxTicksLimit:18},title:{display:true,text:"Date"},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:"Cumulative Revit families"},grid:{color:"#eef2f7"}}}}});
  const stk={indexAxis:"y",plugins:{legend:{position:"bottom"}},scales:{x:{stacked:true,grid:{color:"#eef2f7"}},y:{stacked:true,grid:{display:false}}}};
  mk("cCat",{type:"bar",data:{labels:[],datasets:[{label:"Complete",data:[],backgroundColor:"#12b5a6"},{label:"In Progress",data:[],backgroundColor:"#f2a93b"},{label:"Remaining",data:[],backgroundColor:"#cbd5e1"}]},options:stk});
  mk("cPic",{type:"bar",data:{labels:[],datasets:[{label:"Complete",data:[],backgroundColor:"#12b5a6"},{label:"In Progress",data:[],backgroundColor:"#f2a93b"},{label:"Assigned / not started",data:[],backgroundColor:"#7fb2ff"}]},options:Object.assign({},stk,{indexAxis:"x",scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:"#eef2f7"}}}})})}
@@ -131,10 +129,6 @@ function render(){
  const actualCum=monthDates.map(d=>{const key=d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");return actualRun+=(actualByMonth[key]||0)});
  CH.cWk.data.labels=monthLabels;CH.cWk.data.datasets[0].data=planCum;CH.cWk.data.datasets[1].data=actualCum;
  CH.cSt.data.datasets[0].data=[A.c,A.p,A.a,A.x];
- const dateRows=rs.filter(r=>r.date!=null).sort((a,b)=>a.date-b.date||((a.no||a.row)-(b.no||b.row))),dateGroups=new Map();
- dateRows.forEach(r=>{const k=fmtD(r.date);if(!dateGroups.has(k))dateGroups.set(k,{date:r.date,cum:null,completed:0});const g=dateGroups.get(k);if(r.cum!=null)g.cum=Math.max(g.cum==null?0:g.cum,r.cum);if(r.st==="Complete")g.completed++});
- let dateRun=0;const dateLabels=[],dateValues=[];[...dateGroups.values()].sort((a,b)=>a.date-b.date).forEach(g=>{dateRun+=g.completed;dateLabels.push(fmtD(g.date));dateValues.push(g.cum==null?dateRun:g.cum)});
- CH.cCum.data.labels=dateLabels;CH.cCum.data.datasets[0].data=dateValues;
  const bc={};rs.forEach(r=>{(bc[r.cat]=bc[r.cat]||[]).push(r)});const cl=Object.keys(bc).sort((a,b)=>agg(bc[b]).c/bc[b].length-agg(bc[a]).c/bc[a].length);
  CH.cCat.data.labels=cl.map(k=>tc(k)+" ("+pct(agg(bc[k]).c,bc[k].length)+"%)");[["c"],["p"],["x","a"]].forEach((ks,i)=>CH.cCat.data.datasets[i].data=cl.map(k=>{const a=agg(bc[k]);return ks.reduce((s,x)=>s+a[x],0)}));
  const bp={};rs.forEach(r=>{(bp[r.pic||"Unassigned"]=bp[r.pic||"Unassigned"]||[]).push(r)});const pl=Object.keys(bp).sort((a,b)=>(a==="Unassigned")-(b==="Unassigned")||bp[b].length-bp[a].length);
