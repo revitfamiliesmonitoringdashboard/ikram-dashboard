@@ -30,6 +30,116 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;text-align:left
 #gate{position:fixed;inset:0;background:#0b1730e8;z-index:30;display:none;place-items:center}#gate div{background:#fff;border-radius:16px;padding:28px;max-width:440px;text-align:center}#gate h2{margin:0 0 8px}#gate p{color:var(--mut)}#gate button{background:var(--blue);margin:4px}
 dialog{border:0;border-radius:14px;padding:22px;width:min(480px,92vw)}dialog::backdrop{background:#0b173099}dialog label{display:block;margin:10px 0 3px;font-size:11px;color:var(--mut)}dialog input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:16px 0 0}dialog button{color:var(--ink);border-color:var(--line)}dialog button.pri{color:#fff}
 #toast{position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.3s;z-index:40}#toast.on{opacity:1;transform:none}
+
+/* ===== IKRAM PREMIUM GLASS UI — visual layer only; dashboard logic unchanged ===== */
+:root{
+ --bg:#e9f0fb;--card:rgba(255,255,255,.58);--ink:#102344;--mut:#5c6f8d;
+ --line:rgba(255,255,255,.72);--navy:#07162f;--navy2:#173867;
+ --glass-shadow:0 18px 48px rgba(20,48,91,.12),inset 0 1px 0 rgba(255,255,255,.82);
+}
+html{background:#e9f0fb}
+body{
+ background:
+  radial-gradient(900px 520px at 8% -8%,rgba(92,158,255,.25),transparent 62%),
+  radial-gradient(780px 520px at 94% 8%,rgba(91,220,214,.17),transparent 60%),
+  linear-gradient(145deg,#edf3fc 0%,#e7eef9 48%,#f4f7fc 100%);
+ background-attachment:fixed;
+}
+header{
+ background:linear-gradient(115deg,rgba(5,19,43,.88),rgba(18,48,91,.78));
+ border-bottom:1px solid rgba(255,255,255,.2);
+ box-shadow:0 12px 34px rgba(5,22,48,.18),inset 0 1px 0 rgba(255,255,255,.12);
+ backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);
+ padding:14px 26px;
+}
+header .brand .brand-logo{
+ border:1px solid rgba(255,255,255,.85);border-radius:16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 #fff;
+}
+header h1{letter-spacing:.8px;font-weight:750}
+header small{letter-spacing:1.55px;color:#b8cbed}
+.sync{color:#d9e7ff}
+button{
+ border:1px solid rgba(255,255,255,.28);border-radius:12px;
+ box-shadow:0 5px 14px rgba(4,20,45,.12),inset 0 1px 0 rgba(255,255,255,.16);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+button:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(4,20,45,.18),inset 0 1px 0 rgba(255,255,255,.22)}
+button.pri{background:linear-gradient(135deg,#347cf4,#245bd0);border-color:rgba(255,255,255,.32)}
+main{padding-top:22px}
+.bar,.kpi,.card{
+ background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.43));
+ border:1px solid rgba(255,255,255,.84);
+ box-shadow:var(--glass-shadow);
+ backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);
+}
+.bar{border-radius:20px;padding:15px 17px;margin-bottom:18px}
+.bar label{font-weight:650;letter-spacing:1.15px;color:#637895}
+.bar select,.bar input{
+ background:rgba(245,249,255,.72);border:1px solid rgba(151,177,213,.34);
+ border-radius:11px;color:#19345b;box-shadow:inset 0 1px 3px rgba(20,50,90,.05);
+}
+.bar select:focus,.bar input:focus,#q:focus{outline:2px solid rgba(47,111,237,.22);border-color:#75a6f6}
+.bar .clr{box-shadow:none;backdrop-filter:none}
+.kpis{gap:16px;margin-bottom:18px}
+.kpi{
+ border-radius:20px;padding:18px 18px 17px;min-height:122px;
+ box-shadow:var(--glass-shadow);animation:glassIn .55s both;
+}
+.kpi:before{width:3px;opacity:.9}
+.kpi:after{
+ content:"";position:absolute;inset:0 0 auto 0;height:46%;
+ background:linear-gradient(180deg,rgba(255,255,255,.34),transparent);
+ pointer-events:none;
+}
+.kpi:hover{transform:translateY(-5px);box-shadow:0 22px 42px rgba(21,54,100,.16),inset 0 1px 0 #fff}
+.kpi .t{color:#637895;font-weight:700;letter-spacing:1.2px}
+.kpi .v{font-size:30px;letter-spacing:-.7px;color:#102b52}
+.kpi .s{color:#6c7f9b}
+.kpi svg{filter:drop-shadow(0 2px 3px rgba(47,111,237,.15))}
+.prog{background:rgba(166,187,216,.28)}
+@keyframes glassIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.grid{gap:16px;margin-bottom:16px}
+.card{border-radius:20px;padding:17px 19px;overflow:hidden}
+.card h3{color:#17345e;font-size:11px;letter-spacing:1.25px;font-weight:800}
+.ch{filter:drop-shadow(0 3px 8px rgba(20,50,90,.035))}
+th{background:rgba(239,245,253,.92);color:#637895}
+td{border-bottom:1px solid rgba(164,185,214,.25)}
+tr:hover td{background:rgba(226,238,255,.52)}
+.b{border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.pb div{background:rgba(166,187,216,.28)}
+#gate{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#gate div{
+ background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(238,245,255,.78));
+ border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 70px rgba(0,0,0,.22);
+ backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)
+}
+dialog{
+ background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,246,255,.9));
+ border:1px solid rgba(255,255,255,.95);border-radius:22px;
+ box-shadow:0 28px 80px rgba(7,25,55,.28),inset 0 1px 0 #fff;
+ backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)
+}
+dialog input{background:rgba(247,250,255,.86);border-color:rgba(151,177,213,.45);border-radius:11px}
+dialog button{background:rgba(255,255,255,.72)}
+#toast{border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 32px rgba(5,22,48,.24);backdrop-filter:blur(18px)}
+@media(max-width:620px){
+ header{padding:12px 14px;gap:10px}
+ header .brand .brand-logo{border-radius:12px}
+ main{padding:14px 12px 30px}
+ .bar{border-radius:16px;gap:9px}
+ .bar label{flex:1;min-width:calc(50% - 8px)}
+ .bar select,.bar input{width:100%;min-width:0}
+ .kpis{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi{border-radius:16px;padding:14px 12px;min-height:112px}
+ .kpi .v{font-size:25px}
+ .card{border-radius:16px;padding:14px}
+ #q{width:min(48vw,220px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
 </style></head><body>
 <header><div class="brand"><img class="brand-logo" src="./ikram-works-sharing-logo%20(1).png" alt="IKRAM WORKS SDN BHD"><div><h1>REVIT FAMILIES</h1><small>MONITORING DASHBOARD</small></div></div><div class="sp"></div>
 <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Not connected</span></div>
