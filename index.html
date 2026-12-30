@@ -140,6 +140,40 @@ dialog button{background:rgba(255,255,255,.72)}
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+
+/* ===== Enhanced liquid-glass surfaces + cursor-reactive light ===== */
+.bar,.kpi,.card{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(135deg,rgba(255,255,255,.64),rgba(224,237,255,.34) 48%,rgba(255,255,255,.52));
+ border:1px solid rgba(255,255,255,.94);
+ box-shadow:0 20px 55px rgba(30,66,115,.14),0 3px 10px rgba(30,66,115,.06),inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(126,164,214,.16);
+ backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+}
+.bar::after,.kpi::after,.card::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:
+  radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.78),rgba(159,204,255,.22) 28%,transparent 68%),
+  linear-gradient(120deg,rgba(255,255,255,.22),transparent 42%,rgba(255,255,255,.12));
+ opacity:.72;transition:opacity .25s ease;
+}
+.bar:hover,.kpi:hover,.card:hover{
+ border-color:rgba(255,255,255,1);
+ box-shadow:0 26px 66px rgba(27,66,120,.2),0 5px 16px rgba(30,66,115,.08),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(126,164,214,.2);
+}
+.kpi:hover{transform:translateY(-6px) scale(1.012)}
+.card,.bar{transition:box-shadow .28s ease,border-color .28s ease,transform .28s ease}
+.card:hover{transform:translateY(-2px)}
+.kpi .t,.kpi .v,.kpi .s,.kpi .prog,.card h3,.card canvas,.card table,.bar label,.bar button{position:relative;z-index:1}
+.kpi:before{z-index:2}
+.kpi::after{z-index:0}
+.card h3{ text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.bar select,.bar input{
+ background:rgba(255,255,255,.62);border:1px solid rgba(143,177,220,.42);
+ box-shadow:inset 0 2px 6px rgba(47,83,130,.07),0 1px 0 rgba(255,255,255,.85);
+}
+#q{background:rgba(255,255,255,.66)!important;border-color:rgba(143,177,220,.45)!important}
+@media(hover:none){.bar:hover,.kpi:hover,.card:hover{transform:none}}
+
 </style></head><body>
 <header><div class="brand"><img class="brand-logo" src="./ikram-works-sharing-logo%20(1).png" alt="IKRAM WORKS SDN BHD"><div><h1>REVIT FAMILIES</h1><small>MONITORING DASHBOARD</small></div></div><div class="sp"></div>
 <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Not connected</span></div>
@@ -245,7 +279,7 @@ function render(){
  CH.cPic.data.labels=pl.map(tc);[["c"],["p"],["x","a"]].forEach((ks,i)=>CH.cPic.data.datasets[i].data=pl.map(k=>{const a=agg(bp[k]);return ks.reduce((s,x)=>s+a[x],0)}));
  Object.values(CH).forEach(c=>c.update());
  $("#tPic").innerHTML="<tr><th>PIC</th><th>Assigned</th><th>Completed</th><th>In progress</th><th>Remaining</th><th>Progress</th></tr>"+pl.map(k=>{const a=agg(bp[k]),u=k==="Unassigned";return`<tr><td><b>${esc(tc(k))}</b></td><td>${a.n}</td><td>${a.c}</td><td>${a.p}</td><td>${a.n-a.c}</td><td>${u?"—":`<div class="pb"><div><i style="width:${pct(a.c,a.n)}%"></i></div>${pct(a.c,a.n)}%</div>`}</td></tr>`}).join("")||'<tr><td class="empty">No data</td></tr>';
- table(rs);side()}
+ table(rs);side();bindGlassPointer()}
 function table(rs){const{k,d}=S.sort,tbl=filt();const v=r=>k==="row"?r.row:r[k];
  const rows=tbl.slice().sort((x,y)=>{const a=v(x),b=v(y);if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return(typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),undefined,{numeric:true}))*d});
  const H=[["no","NO."],["name","Revit Family"],["cat","Category"],["week","Week"],["date","End Date"],["nf","No. of Family"],["cum","Cumulative"],["st","Status"],["pic","PIC"],["rem","Remarks"]];
@@ -295,6 +329,22 @@ async function sync(force){
  }catch(e){setSync("err","Sync error: "+e.message)}
  finally{S.busy=0}
 }
+
+/* Cursor-following specular highlight for glass panels */
+function bindGlassPointer(){
+ const panels=document.querySelectorAll('.bar,.kpi,.card');
+ panels.forEach(el=>{
+  el.addEventListener('pointermove',ev=>{
+   const r=el.getBoundingClientRect();
+   el.style.setProperty('--mx',(ev.clientX-r.left)+'px');
+   el.style.setProperty('--my',(ev.clientY-r.top)+'px');
+  },{passive:true});
+  el.addEventListener('pointerleave',()=>{
+   el.style.setProperty('--mx','50%');el.style.setProperty('--my','50%');
+  },{passive:true});
+ });
+}
+
 /* ---------- wiring ---------- */
 $("#kpis").innerHTML="";initCharts();
 [["#fCat","cat"],["#fWk","wk"],["#fPic","pic"],["#fSt","st"]].forEach(([id,k])=>$(id).onchange=e=>{S.f[k]=e.target.value;S.lim=100;render()});
