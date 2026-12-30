@@ -174,6 +174,25 @@ dialog button{background:rgba(255,255,255,.72)}
 #q{background:rgba(255,255,255,.66)!important;border-color:rgba(143,177,220,.45)!important}
 @media(hover:none){.bar:hover,.kpi:hover,.card:hover{transform:none}}
 
+/* ===== Final refinement: restrained, consistent premium finish ===== */
+body{background:#e8eef6!important;background-image:none!important;background-attachment:scroll!important}
+html{background:#e8eef6!important}
+.bar,.kpi,.card{
+ background:rgba(255,255,255,.88)!important;
+ background-image:none!important;
+ border:1px solid #d9e2ee!important;
+ box-shadow:0 8px 24px rgba(20,45,80,.07),inset 0 1px 0 rgba(255,255,255,.96)!important;
+ backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+.bar::after,.kpi::after,.card::after{background:none!important;opacity:0!important;content:none!important}
+.kpi:hover,.card:hover,.bar:hover{
+ box-shadow:0 12px 28px rgba(20,45,80,.10),inset 0 1px 0 rgba(255,255,255,.98)!important;
+ border-color:#d2deec!important;
+}
+.kpi:hover{transform:translateY(-2px)!important}
+.card:hover{transform:translateY(-1px)!important}
+.bar:hover{transform:none!important}
+.kpi:before{opacity:.85!important}
 </style></head><body>
 <header><div class="brand"><img class="brand-logo" src="./ikram-works-sharing-logo%20(1).png" alt="IKRAM WORKS SDN BHD"><div><h1>REVIT FAMILIES</h1><small>MONITORING DASHBOARD</small></div></div><div class="sp"></div>
 <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Not connected</span></div>
@@ -330,20 +349,8 @@ async function sync(force){
  finally{S.busy=0}
 }
 
-/* Cursor-following specular highlight for glass panels */
-function bindGlassPointer(){
- const panels=document.querySelectorAll('.bar,.kpi,.card');
- panels.forEach(el=>{
-  el.addEventListener('pointermove',ev=>{
-   const r=el.getBoundingClientRect();
-   el.style.setProperty('--mx',(ev.clientX-r.left)+'px');
-   el.style.setProperty('--my',(ev.clientY-r.top)+'px');
-  },{passive:true});
-  el.addEventListener('pointerleave',()=>{
-   el.style.setProperty('--mx','50%');el.style.setProperty('--my','50%');
-  },{passive:true});
- });
-}
+/* Cursor-reactive lighting removed: keep the interface calm and consistent. */
+function bindGlassPointer(){}
 
 /* ---------- wiring ---------- */
 $("#kpis").innerHTML="";initCharts();
